@@ -1,0 +1,17 @@
+# 비공개 실험실 전체 (절대 GitHub에 업로드 금지)
+lab-private/
+
+# 비밀번호·API 키·환경변수
+.env
+.env.*
+*.key
+*.pem
+
+# 개인·실제 데이터 초안
+*.local.*
+real-data-*
+private-*
+
+# OS 임시 파일
+Thumbs.db
+.DS_Store
