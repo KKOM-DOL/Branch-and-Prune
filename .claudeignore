@@ -1,0 +1,7 @@
+lab-private/archive/
+*.local.*
+node_modules/
+dist/
+.git/
+*.zip
+*.mp4
