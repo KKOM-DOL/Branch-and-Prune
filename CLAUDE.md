@@ -1,4 +1,4 @@
-# CLAUDE.md — ax-portfolio-lab
+# CLAUDE.md — Branch & Prune
 
 ## 1. 정체성과 최종 목표
 이 프로젝트는 **비개발자이자 구조화 강점을 가진 실험가("먼저 실험하고 깔끔하게 정리하는 사람")**의 통합 AI 작업실이다.
