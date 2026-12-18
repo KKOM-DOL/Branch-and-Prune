@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>상비약 유효기한 안전 확인 & 1장 브리핑 (데모)</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #5b6470; --line: #dedbd2;
+    --red: #b42318; --red-bg: #fdecea; --amber: #8a5a00; --amber-bg: #fff4dc;
+    --green: #216e4e; --green-bg: #e6f4ec; --gray-bg: #eeede8; --blue: #1f4e8c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; font-size: 15px; }
+  .notice { position: sticky; top: 0; z-index: 10; background: #2b2f36; color: #fff; padding: 10px 16px; font-size: 13.5px; }
+  .notice b { color: #ffd479; }
+  main { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+  h1 { font-size: 22px; margin: 8px 0 4px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  h3 { font-size: 15px; margin: 14px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; border: 1px solid #c9c5ba; background: #fff; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  button:hover { background: #f3f1ea; }
+  button.primary { background: #2b2f36; color: #fff; border-color: #2b2f36; }
+  button.pick { padding: 6px 12px; }
+  button.pick.on { background: #2b2f36; color: #fff; border-color: #2b2f36; }
+  button.medlink { border: none; background: none; padding: 0; color: var(--blue); text-decoration: underline; text-align: left; }
+  input[type=text] { font: inherit; flex: 1; min-width: 220px; padding: 8px 10px; border: 1px solid #c9c5ba; border-radius: 8px; }
+  input[type=date], input[type=datetime-local] { font: inherit; padding: 4px 6px; border: 1px solid #c9c5ba; border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .t-red { background: var(--red-bg); color: var(--red); }
+  .t-amber { background: var(--amber-bg); color: var(--amber); }
+  .t-green { background: var(--green-bg); color: var(--green); }
+  .alert { border-radius: 8px; padding: 10px 12px; margin: 8px 0; font-size: 14px; }
+  .a-red { background: var(--red-bg); color: var(--red); border: 1px solid #f3c2bd; }
+  .a-amber { background: var(--amber-bg); color: var(--amber); border: 1px solid #f0d9a8; }
+  .a-blue { background: #e9f0fa; color: var(--blue); border: 1px solid #c6d6ee; }
+  .chip { display: inline-block; background: #eef0f3; border-radius: 6px; padding: 2px 8px; margin: 0 4px 4px 0; font-size: 13px; }
+  .chip.unk { background: #fff4dc; color: var(--amber); }
+  pre.brief { white-space: pre-wrap; background: #fbfaf7; border: 1px dashed #bdb8aa; border-radius: 8px; padding: 14px; font-family: inherit; font-size: 14px; margin: 0 0 10px; }
+  .small { font-size: 12.5px; color: var(--muted); }
+  .hidden { display: none !important; }
+  details summary { cursor: pointer; font-weight: 600; }
+  .emergency { background: #b42318; color: #fff; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+  .emergency b { font-size: 17px; }
+  /* 안내문: 중요 지침은 둥근 노란 음영 + 굵은 적색 글씨 */
+  .crit { display: inline; background: #ffe680; color: #c00000; font-weight: 800; border-radius: 12px; padding: 2px 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; line-height: 1.9; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 20; display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; overflow: auto; }
+  .modal { background: #fff; border-radius: 12px; max-width: 620px; width: 100%; padding: 18px 20px; }
+  .modal ul { padding-left: 18px; }
+  .modal li { margin-bottom: 8px; }
+  .src { font-size: 12.5px; background: var(--gray-bg); border-radius: 6px; padding: 6px 10px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="notice">
+  <b>고지:</b> 이 화면은 의료·약학적 진단 및 복약지도가 아닌 <b>정보 정리 보조 데모</b>입니다. 복용 여부는 반드시 약사·의사에게 확인하세요.
+  모든 약 데이터는 100% 가상이며, 입력한 내용은 이 브라우저 밖으로 전송·저장되지 않습니다.
+</div>
+
+<main>
+  <h1>가정 상비약 유효기한 안전 확인 & 약국·병원 제시용 1장 브리핑</h1>
+  <p class="sub">증상을 입력하면 집에 있는 (가상) 상비약 중 <b>쓰면 안 되는 약을 먼저 걸러 내고</b>, 약사·의사에게 보여 줄 1장 요약을 만듭니다. 어떤 약을 먹으라고 추천하지 않습니다.</p>
+
+  <div id="emergency" class="emergency hidden">
+    <b>응급 신호로 보이는 표현이 있습니다.</b><br>
+    호흡곤란, 의식 저하, 심한 가슴 통증, 경련, 멈추지 않는 출혈 등은 집에 있는 약으로 대처할 상황이 아닙니다.
+    <b>즉시 119</b>에 연락하거나 가까운 응급실로 가세요. 이 데모는 아래 일반 정리를 표시하지 않습니다.
+  </div>
+  <div id="crisis" class="emergency hidden">
+    <b>지금 많이 힘드신가요? 혼자 견디지 않으셔도 됩니다.</b><br>
+    자살예방상담전화 <b>109</b> · 정신건강위기상담 <b>1577-0199</b> · 희망의전화 <b>1588-9191</b> · 청소년상담 <b>1388</b><br>
+    위급하면 <b>119</b>로 연락하세요. 이 데모는 아래 일반 정리를 표시하지 않습니다.
+  </div>
+
+  <section class="card">
+    <h2>1. 증상 입력</h2>
+    <div class="row" style="margin-bottom:10px">
+      <button data-scn="0">시나리오 ① "기침, 오한, 설사가 있어"</button>
+      <button data-scn="1">시나리오 ② "머리가 아프고 열이 나"</button>
+      <button data-scn="2">시나리오 ③ "상처 났어"</button>
+    </div>
+    <div class="row">
+      <input type="text" id="symptomInput" placeholder="예: 머리가 깨질 것 같고 배가 꾸륵꾸륵해">
+      <button class="primary" id="runBtn">확인하기</button>
+    </div>
+    <div class="row small" style="margin-top:10px">
+      데모 기준일
+      <input type="date" id="baseDate" value="2026-12-18">
+      (재현성을 위해 고정. 바꾸면 기한 판정이 다시 계산됩니다)
+    </div>
+  </section>
+
+  <section id="askSection" class="card hidden">
+    <h2>2. 약사가 먼저 물어보는 것</h2>
+    <h3>언제부터 아팠나요?</h3>
+    <div class="row" id="onsetBtns"></div>
+    <h3>얼마나 불편한가요? <span class="small">(숫자 대신 생활에 미치는 정도로 고릅니다)</span></h3>
+    <div class="row" id="severityBtns"></div>
+    <div id="askAlert"></div>
+  </section>
+
+  <section id="resultSection" class="card hidden">
+    <h2>3. 확인 결과</h2>
+    <div id="detected"></div>
+    <div id="alerts"></div>
+    <p class="small" style="margin:6px 0">약 이름을 누르면 안내문을 볼 수 있습니다. 이미 먹은 약은 "먹었어요"에 체크하고 시각을 적어 주세요.</p>
+    <table>
+      <thead><tr><th>관련 상비약 (가상)</th><th>상태</th><th>이유</th><th>먹었어요</th></tr></thead>
+      <tbody id="matchTable"></tbody>
+    </table>
+    <div id="channel" style="margin-top:12px"></div>
+  </section>
+
+  <section id="briefSection" class="card hidden">
+    <h2>4. 약사·의사에게 보여 줄 1장 브리핑 카드</h2>
+    <pre class="brief" id="briefText"></pre>
+    <div class="row">
+      <button class="primary" id="copyBtn">브리핑 카드 복사</button>
+      <span class="small" id="copyMsg"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>우리 집 상비약 상자 (가상 샘플 9종)</h2>
+    <table>
+      <thead><tr><th>이름 (누르면 안내문)</th><th>종류·포장</th><th>표기 기한</th><th>개봉일</th><th>상태</th></tr></thead>
+      <tbody id="boxTable"></tbody>
+    </table>
+    <p class="small">성분 구성과 안내문은 데모용 가상 내용입니다. 실제 제품의 성분·함량·용법은 제품 표시와 식약처 공개 정보로 확인해야 합니다(확인 필요).</p>
+  </section>
+
+  <section class="card">
+    <h2>판정 기준 (2중 필터)</h2>
+    <p style="margin-top:0"><b>① 미개봉 표기 기한</b> — 포장에 적힌 사용기한이 기준일보다 지났으면 "사용 불가(만료)".</p>
+    <p><b>② 개봉 후 일반 권장 기준</b> — 표기 기한이 남았어도 개봉 후 시간이 오래 지났으면 경고합니다.</p>
+    <table>
+      <thead><tr><th>제형·포장</th><th>개봉 후 일반 권장 기준</th></tr></thead>
+      <tbody>
+        <tr><td>연고·크림 (튜브)</td><td>개봉 후 6개월 이내</td></tr>
+        <tr><td>통 알약 (병 포장)</td><td>개봉 후 6개월~1년 (6개월 초과 시 주의, 1년 초과 시 경고)</td></tr>
+        <tr><td>다회용 안약</td><td>개봉 후 최대 1개월</td></tr>
+        <tr><td>1회용 점안제</td><td>개봉 후 즉시 사용, 남으면 폐기</td></tr>
+        <tr><td>낱알 포장 (PTP)</td><td>개별 포장이라 개봉 기준 없음, 표기 기한만 적용</td></tr>
+      </tbody>
+    </table>
+    <div class="alert a-amber">위 기준은 <b>일반 참고 기준이며, 제품별 표시와 약사 확인이 우선</b>합니다. 기준의 공식 출처는 확인 필요입니다.</div>
+    <p class="small">처방약(투약 봉투)은 처방 당시의 환자·진단을 전제로 하므로 이 데모에서는 기한과 관계없이 항상 제외하고, 폐기 안내와 "상담 시 참고 이력"으로만 표시합니다.</p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>추후 연동 후보 (1단계에서는 호출하지 않음)</summary>
+      <ul>
+        <li><b>식약처 「의약품개요정보(e약은요)」 OpenAPI</b> — 제품명으로 효능·사용법·주의사항 원문을 그대로 보여 주는 용도 후보. 요청·응답 필드, 이용 조건, 호출 한도는 <b>확인 필요</b>.</li>
+        <li><b>식약처 「의약품 낱알식별 정보」 OpenAPI</b> — 낱알 모양·각인으로 제품을 식별하는 용도 후보. 규격 <b>확인 필요</b>.</li>
+      </ul>
+      <p class="small">원칙: AI가 효능을 요약·생성하지 않고, 공공데이터 원문을 출처와 함께 그대로 보여 주는 구조로만 연동합니다. API 키는 코드에 넣지 않습니다.</p>
+    </details>
+  </section>
+</main>
+
+<div id="modal" class="modal-bg hidden"><div class="modal" id="modalBody"></div></div>
+
+<script>
+// ---------- 100% 가상 상비약 샘플 ----------
+// form: ptp(낱알포장) | bottle(통 알약) | tube(연고·크림) | eye_multi(다회용 안약) | eye_single(1회용 점안제)
+// leaflet: 안내문. crit:true 항목은 연령별 용법 / 하루 복용 횟수 / 중대한 부작용 → 강조 표시
+const V = " [가상 예시 — 실제 복용 기준 아님]";
+const MEDS = [
+  { id: "m1", name: "가상 아세트아미노펜정 500mg", kind: "일반의약품 · 해열진통제", form: "ptp",
+    ingredients: ["아세트아미노펜"], expiry: "2027-10-31", opened: null, prescription: false,
+    symptoms: ["두통", "발열"],
+    leaflet: { real: true, items: [
+      { t: "연령별 용법", v: "실제 제품 설명서 원문 확인 필요", crit: true },
+      { t: "하루 복용 횟수·최대량", v: "실제 제품 설명서 원문 확인 필요", crit: true },
+      { t: "중대한 부작용", v: "실제 제품 설명서 원문 확인 필요", crit: true },
+      { t: "참고", v: "이 칸은 실제 제품 연동 시 식약처 「e약은요」 등 원문을 그대로 넣을 자리를 보여 주는 예시입니다. 용법·용량·부작용을 임의로 적지 않습니다." }
+    ] } },
+  { id: "m2", name: "가상 종합감기약 A (정제)", kind: "일반의약품 · 종합감기약", form: "ptp",
+    ingredients: ["아세트아미노펜", "슈도에페드린", "클로르페니라민"], expiry: "2026-06-30", opened: null, prescription: false,
+    symptoms: ["기침", "콧물", "오한", "발열", "두통"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "만 15세 이상 1회 1정, 만 15세 미만은 사용 전 약사 상담" + V, crit: true },
+      { t: "하루 복용 횟수", v: "1일 3회, 4시간 이상 간격" + V, crit: true },
+      { t: "중대한 부작용", v: "발진·호흡곤란·얼굴 부기가 생기면 즉시 중단하고 진료" + V, crit: true },
+      { t: "주의", v: "아세트아미노펜이 든 다른 약과 함께 먹지 않기, 졸음이 올 수 있어 운전 주의" + V }
+    ] } },
+  { id: "m3", name: "가상 종합감기약 B (정제)", kind: "일반의약품 · 종합감기약", form: "ptp",
+    ingredients: ["아세트아미노펜", "덱스트로메토르판", "클로르페니라민"], expiry: "2027-05-31", opened: null, prescription: false,
+    symptoms: ["두통", "발열", "콧물", "기침"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "만 15세 이상 1회 2정, 만 15세 미만은 사용 전 약사 상담" + V, crit: true },
+      { t: "하루 복용 횟수", v: "1일 3회, 식후 30분" + V, crit: true },
+      { t: "중대한 부작용", v: "피부가 벗겨지거나 물집이 생기면 즉시 중단하고 진료" + V, crit: true },
+      { t: "주의", v: "아세트아미노펜 성분 중복 주의, 음주 후 복용 금지" + V }
+    ] } },
+  { id: "m4", name: "남은 처방약: 항생제 캡슐 (투약 봉투, 2026-10 조제분)", kind: "전문의약품 · 처방약", form: "ptp",
+    ingredients: ["(처방 봉투 기재 성분 — 가상)"], expiry: "2027-03-31", opened: null, prescription: true,
+    symptoms: ["기침", "오한", "발열"],
+    leaflet: { items: [
+      { t: "이 약은 재복용 판단 대상이 아닙니다", v: "처방약은 그때의 환자·진단에 맞춰 조제된 약입니다. 남은 약을 다른 증상이나 다른 사람에게 쓰지 마세요.", crit: true },
+      { t: "할 일", v: "약국 폐의약품 수거함 등으로 폐기(지역별 방법 확인 필요), 진료 시 '이런 약을 처방받았다'는 이력으로만 전달" }
+    ] } },
+  { id: "m5", name: "가상 이부프로펜정 200mg", kind: "일반의약품 · 해열진통제", form: "ptp",
+    ingredients: ["이부프로펜"], expiry: "2027-12-31", opened: null, prescription: false,
+    symptoms: ["발열", "두통", "오한"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "만 15세 이상 1회 1~2정, 소아는 약사 상담" + V, crit: true },
+      { t: "하루 복용 횟수", v: "1일 3~4회, 하루 최대 6정" + V, crit: true },
+      { t: "중대한 부작용", v: "검은 변·피 섞인 구토 등 위장 출혈 의심 시 즉시 중단하고 진료" + V, crit: true },
+      { t: "주의", v: "빈속 복용 피하기, 위장 질환이 있으면 약사 상담" + V }
+    ] } },
+  { id: "m6", name: "가상 상처 연고 (튜브)", kind: "일반의약품 · 외용 연고", form: "tube",
+    ingredients: ["(가상 항생 성분)"], expiry: "2028-04-30", opened: "2026-03-18", prescription: false,
+    symptoms: ["상처"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "영아는 사용 전 의사·약사 상담" + V, crit: true },
+      { t: "하루 사용 횟수", v: "1일 1~3회 환부에 얇게" + V, crit: true },
+      { t: "중대한 부작용", v: "바른 곳이 붓거나 진물이 늘면 중단하고 진료" + V, crit: true },
+      { t: "주의", v: "깊거나 넓은 상처, 동물에 물린 상처에는 자가 사용 전 진료" + V }
+    ] } },
+  { id: "m7", name: "가상 소화제 (통 알약 100정)", kind: "일반의약품 · 소화제", form: "bottle",
+    ingredients: ["(가상 소화효소)"], expiry: "2027-09-30", opened: "2026-02-01", prescription: false,
+    symptoms: ["소화불량"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "만 15세 이상 1회 1정" + V, crit: true },
+      { t: "하루 복용 횟수", v: "1일 3회 식후" + V, crit: true },
+      { t: "중대한 부작용", v: "복용 후 심한 복통·발진 시 중단하고 상담" + V, crit: true }
+    ] } },
+  { id: "m8", name: "가상 다회용 안약 (10mL)", kind: "일반의약품 · 점안제", form: "eye_multi",
+    ingredients: ["(가상 인공눈물 성분)"], expiry: "2027-08-31", opened: "2026-10-30", prescription: false,
+    symptoms: ["눈"],
+    leaflet: { items: [
+      { t: "연령별 용법", v: "소아는 약사 상담" + V, crit: true },
+      { t: "하루 사용 횟수", v: "1일 5~6회, 1회 1~2방울" + V, crit: true },
+      { t: "중대한 부작용", v: "눈 통증·시야 흐림이 계속되면 중단하고 안과 진료" + V, crit: true },
+      { t: "주의", v: "다른 사람과 함께 쓰지 않기, 용기 끝이 눈에 닿지 않게" + V }
+    ] } },
+  { id: "m9", name: "가상 1회용 인공눈물 (개봉 1개 남음)", kind: "일반의약품 · 점안제", form: "eye_single",
+    ingredients: ["(가상 인공눈물 성분)"], expiry: "2027-11-30", opened: "2026-12-17", prescription: false,
+    symptoms: ["눈"],
+    leaflet: { items: [
+      { t: "사용 방법", v: "개봉 후 즉시 사용하고 남은 것은 버리기" + V, crit: true },
+      { t: "중대한 부작용", v: "눈 충혈·통증이 심해지면 중단하고 안과 진료" + V, crit: true }
+    ] } }
+];
+
+const FORM_LABEL = { ptp: "낱알 포장(PTP)", bottle: "통 알약(병)", tube: "연고·크림(튜브)", eye_multi: "다회용 안약", eye_single: "1회용 점안제" };
+const SCENARIOS = ["기침, 오한, 설사가 있어", "머리가 아프고 열이 나", "상처 났어"];
+
+// ---------- 증상 사전 (띄어쓰기 없이 비교) ----------
+const SYMPTOM_KEYWORDS = [
+  { sym: "두통",   words: ["두통", "머리가아", "머리아", "머리깨", "머리가깨", "지끈", "편두통", "머리가띵", "띵해", "머리가무거"] },
+  { sym: "어지럼", words: ["어지러", "어지럽", "핑돌", "빙빙", "현기증"] },
+  { sym: "발열",   words: ["발열", "열이", "열나", "열있", "미열", "고열", "몸이뜨거"] },
+  { sym: "기침",   words: ["기침", "콜록", "쿨럭"] },
+  { sym: "인후통", words: ["목이아", "목아파", "목따가", "목이따가", "인후", "목이부"] },
+  { sym: "콧물",   words: ["콧물", "코막", "코가막", "훌쩍", "재채기"] },
+  { sym: "오한",   words: ["오한", "춥", "으슬", "덜덜", "몸이떨"] },
+  { sym: "설사",   words: ["설사", "배탈", "묽은변", "물설사", "장염"] },
+  { sym: "복통",   words: ["복통", "배가아", "배아파", "배아프", "윗배", "아랫배", "명치", "꾸륵", "꾸르륵", "부글", "배가살살"] },
+  { sym: "소화불량", words: ["소화", "체했", "체한", "더부룩", "속이답답"] },
+  { sym: "상처",   words: ["상처", "베였", "베인", "까졌", "긁혔", "찢어", "다쳤"] },
+  { sym: "눈",     words: ["눈이", "눈알", "안구", "충혈", "눈따가"] }
+];
+const EMERGENCY_WORDS = ["호흡곤란", "숨이차", "숨차", "숨쉬기", "숨을못", "숨막", "의식", "가슴통증", "가슴이아", "가슴이조", "경련", "발작", "피가멈추지", "피가안멈", "마비", "쓰러", "실신"];
+const CRISIS_WORDS = ["죽고싶", "자살", "자해", "사라지고싶", "살기싫"];
+const norm = (s) => (s || "").replace(/[\s.,!?~·…"'“”‘’()\-]/g, "");
+
+// 편의점 안전상비의약품 범주 (지정 13종 중 생산 중단 2종 제외 실제 11종으로 파악 — 확인 필요)
+const CHANNEL = {
+  "두통": { cvs: true, cat: "해열진통제" }, "발열": { cvs: true, cat: "해열진통제" },
+  "기침": { cvs: true, cat: "감기약" }, "콧물": { cvs: true, cat: "감기약" }, "오한": { cvs: true, cat: "감기약" },
+  "소화불량": { cvs: true, cat: "소화제" },
+  "설사": { cvs: false, cat: "지사제" }, "상처": { cvs: false, cat: "상처 연고" }, "눈": { cvs: false, cat: "안약" },
+  "복통": { consult: true }, "어지럼": { consult: true }, "인후통": { consult: true }
+};
+const SYMPTOM_GROUP = { "기침": "호흡기", "콧물": "호흡기", "인후통": "호흡기", "오한": "전신", "발열": "전신", "두통": "전신", "어지럼": "신경", "설사": "소화기", "복통": "소화기", "소화불량": "소화기", "상처": "외상", "눈": "눈" };
+
+const ONSETS = [
+  { k: "today", label: "오늘부터", days: 0 }, { k: "1d", label: "어제부터", days: 1 },
+  { k: "2d", label: "2일 전부터", days: 2 }, { k: "3d", label: "3일 전부터", days: 3 },
+  { k: "7d", label: "일주일 이상", days: 7 }
+];
+const SEVERITY = [
+  { k: 1, label: "견딜 만해요", desc: "일상생활은 할 수 있음" },
+  { k: 2, label: "일상이 불편해요", desc: "일·집안일에 지장이 있음" },
+  { k: 3, label: "참기 힘들어요", desc: "잠을 못 자거나 아무것도 못 함" }
+];
+
+// ---------- 상태 ----------
+const state = { text: "", syms: [], unknown: [], matched: [], onset: null, severity: null, taken: {} };
+
+// ---------- 날짜 도우미 ----------
+const $ = (id) => document.getElementById(id);
+function toDate(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function fmt(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+function monthsBetween(a, b) { return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) + (b.getDate() - a.getDate()) / 30; }
+function baseDate() { return toDate($("baseDate").value || "2026-12-18"); }
+
+// ---------- 2중 필터 판정 ----------
+function judge(med) {
+  const today = baseDate();
+  if (med.prescription) return { level: "red", label: "제외 (처방약)", reason: "처방 당시 환자·진단 전제 약이라 재복용 판단 대상 아님. 약국 폐기 안내, 상담 시 참고 이력으로만 기록" };
+  if (toDate(med.expiry) < today) return { level: "red", label: "사용 불가 (만료)", reason: `미개봉 표기 기한 ${med.expiry} 경과` };
+  if (med.opened) {
+    const m = monthsBetween(toDate(med.opened), today);
+    const mTxt = m < 1 ? `${Math.max(0, Math.round(m * 30))}일` : `${Math.floor(m)}개월`;
+    if (med.form === "tube" && m > 6) return { level: "red", label: "개봉 후 기준 초과", reason: `표기 기한(${med.expiry})은 남았지만 개봉 후 ${mTxt} 경과 — 연고·크림 일반 권장 6개월 초과` };
+    if (med.form === "bottle" && m > 12) return { level: "red", label: "개봉 후 기준 초과", reason: `개봉 후 ${mTxt} 경과 — 통 알약 일반 권장 최대 1년 초과` };
+    if (med.form === "bottle" && m > 6) return { level: "amber", label: "주의 (개봉 후 6개월 초과)", reason: `개봉 후 ${mTxt} 경과 — 통 알약 일반 권장 6개월~1년 구간, 상태·제품 표시 확인 필요` };
+    if (med.form === "eye_multi" && m > 1) return { level: "red", label: "개봉 후 기준 초과", reason: `개봉 후 ${mTxt} 경과 — 다회용 안약 일반 권장 최대 1개월 초과` };
+    if (med.form === "eye_single") return { level: "red", label: "개봉 후 폐기 대상", reason: "1회용 점안제는 개봉 후 즉시 사용, 남은 것은 폐기가 일반 권장" };
+    return { level: "green", label: "기한 내", reason: `표기 기한 ${med.expiry}, 개봉 후 ${mTxt} (일반 권장 범위 내)` };
+  }
+  return { level: "green", label: "기한 내", reason: `미개봉 표기 기한 ${med.expiry}까지` };
+}
+const TAG = { red: "t-red", amber: "t-amber", green: "t-green" };
+const medLink = (m) => `<button class="medlink" data-leaf="${m.id}">${m.name}</button>`;
+
+// ---------- 상자 전체 표 ----------
+function renderBox() {
+  $("boxTable").innerHTML = MEDS.map(m => {
+    const j = judge(m);
+    return `<tr><td>${medLink(m)}<div class="small">${m.kind}</div></td><td>${FORM_LABEL[m.form]}</td><td>${m.expiry}</td><td>${m.opened || "-"}</td><td><span class="tag ${TAG[j.level]}">${j.label}</span></td></tr>`;
+  }).join("");
+}
+
+// ---------- 안내문 ----------
+function openLeaflet(id) {
+  const m = MEDS.find(x => x.id === id);
+  const lf = m.leaflet;
+  const src = lf.real
+    ? `<div class="src">원문 연동 자리 예시입니다. 아래 칸은 실제 설명서 원문으로 채워야 하며, 이 데모는 내용을 임의로 적지 않습니다.</div>`
+    : `<div class="src">가상 약의 가상 안내문입니다. 실제 복용 기준이 아니며, 실제 제품은 포장 안내문·약사 확인이 우선입니다.</div>`;
+  $("modalBody").innerHTML = `
+    <h2 style="margin-bottom:4px">${m.name}</h2>
+    <div class="small" style="margin-bottom:10px">${m.kind} · 성분: ${m.ingredients.join(", ")}</div>
+    ${src}
+    <ul style="margin-top:12px">${lf.items.map(it => `<li><b>${it.t}</b><br>${it.crit ? `<span class="crit">${it.v}</span>` : it.v}</li>`).join("")}</ul>
+    <div class="row" style="justify-content:flex-end"><button class="primary" id="closeModal">닫기</button></div>`;
+  $("modal").classList.remove("hidden");
+  $("closeModal").onclick = () => $("modal").classList.add("hidden");
+}
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") $("modal").classList.add("hidden"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") $("modal").classList.add("hidden"); });
+document.addEventListener("click", e => { const b = e.target.closest("[data-leaf]"); if (b) openLeaflet(b.dataset.leaf); });
+
+// ---------- 증상 분석 ----------
+function detectSymptoms(text) {
+  const n = norm(text);
+  return SYMPTOM_KEYWORDS.filter(k => k.words.some(w => n.includes(w))).map(k => k.sym);
+}
+// 쉼표·"그리고"·"하고"로 나눈 조각 중 아무 증상도 못 찾은 조각 = 못 알아들은 표현
+function findUnknown(text) {
+  return text.split(/[,，.\n]|그리고|하고|랑/).map(s => s.trim()).filter(s => norm(s).length >= 2 && detectSymptoms(s).length === 0);
+}
+
+function run(text) {
+  text = (text || "").trim();
+  if (!text) return;
+  const n = norm(text);
+  const crisis = CRISIS_WORDS.some(w => n.includes(w));
+  const emergency = !crisis && EMERGENCY_WORDS.some(w => n.includes(w));
+  $("crisis").classList.toggle("hidden", !crisis);
+  $("emergency").classList.toggle("hidden", !emergency);
+  if (crisis || emergency) {
+    ["askSection", "resultSection", "briefSection"].forEach(id => $(id).classList.add("hidden"));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  Object.assign(state, { text, syms: detectSymptoms(text), unknown: findUnknown(text), onset: null, severity: null, taken: {} });
+  const { syms, unknown } = state;
+
+  $("askSection").classList.remove("hidden");
+  renderAsk();
+  $("resultSection").classList.remove("hidden");
+  $("detected").innerHTML = `<div style="margin-bottom:6px">입력: “${escapeHtml(text)}”</div>` +
+    (syms.length ? `<div>인식한 증상: ${syms.map(s => `<span class="chip">${s}</span>`).join("")}</div>` : "") +
+    (unknown.length ? `<div>못 알아들은 표현: ${unknown.map(s => `<span class="chip unk">${escapeHtml(s)}</span>`).join("")} <span class="small">(브리핑에 원문 그대로 넣습니다)</span></div>` : "") +
+    (!syms.length ? `<div class="alert a-amber">인식한 증상이 없습니다. 입력한 표현은 그대로 브리핑에 담기니, 약사에게 직접 설명해 주세요.</div>` : "");
+
+  state.matched = MEDS.filter(m => m.symptoms.some(s => syms.includes(s))).map(m => ({ med: m, j: judge(m) }));
+  renderResult();
+}
+
+function renderAsk() {
+  $("onsetBtns").innerHTML = ONSETS.map(o => `<button class="pick ${state.onset === o.k ? "on" : ""}" data-onset="${o.k}">${o.label}</button>`).join("");
+  $("severityBtns").innerHTML = SEVERITY.map(s => `<button class="pick ${state.severity === s.k ? "on" : ""}" data-sev="${s.k}">${s.label}<div class="small" style="color:inherit;opacity:.8">${s.desc}</div></button>`).join("");
+  let a = "";
+  const o = ONSETS.find(x => x.k === state.onset);
+  if (state.severity === 3) a += `<div class="alert a-red"><b>참기 힘든 정도라면</b> 집에 있는 약을 찾기보다 진료(야간이면 응급실·달빛어린이병원 등, 운영 여부 확인 필요)를 우선 고려하세요.</div>`;
+  if (o && o.days >= 3) a += `<div class="alert a-amber"><b>${o.label} 계속되고 있습니다.</b> 며칠째 이어지는 증상은 약사·의사 상담을 우선하세요.</div>`;
+  $("askAlert").innerHTML = a;
+}
+document.addEventListener("click", e => {
+  const ob = e.target.closest("[data-onset]"); if (ob) { state.onset = ob.dataset.onset; renderAsk(); renderBrief(); }
+  const sb = e.target.closest("[data-sev]"); if (sb) { state.severity = Number(sb.dataset.sev); renderAsk(); renderBrief(); }
+});
+
+function renderResult() {
+  const { syms, matched } = state;
+  const usable = matched.filter(x => x.j.level !== "red");
+  const excluded = matched.filter(x => x.j.level === "red");
+
+  const ingMap = {};
+  usable.forEach(x => x.med.ingredients.forEach(i => { if (!i.startsWith("(")) (ingMap[i] = ingMap[i] || []).push(x.med.name); }));
+  state.dups = Object.entries(ingMap).filter(([, names]) => names.length > 1);
+
+  const groups = new Set(syms.map(s => SYMPTOM_GROUP[s]).filter(g => g !== "전신"));
+  state.complex = syms.length >= 3 || groups.size >= 2;
+  state.uncovered = syms.filter(s => !usable.some(x => x.med.symptoms.includes(s)));
+
+  let alerts = "";
+  if (state.complex) alerts += `<div class="alert a-red"><b>복합 증상입니다.</b> 여러 약을 임의로 조합하면 성분이 겹칠 수 있습니다. 집에 있는 약으로 대응하기 전에 <b>진료 또는 약사 상담을 우선</b>하세요.</div>`;
+  state.dups.forEach(([ing, names]) => {
+    alerts += `<div class="alert a-red"><b>같은 성분 중복 주의: ${ing}</b><br>${names.join(" / ")} 에 모두 들어 있는 것으로 등록되어 있습니다. 함께 먹으면 같은 성분을 두 번 먹게 될 수 있으니 약사에게 확인하세요.</div>`;
+  });
+  if (excluded.some(x => x.med.prescription)) alerts += `<div class="alert a-amber"><b>남은 처방약은 이번 증상에 쓰는 대상이 아닙니다.</b> 약국 폐의약품 수거함 등으로 폐기하고(지역별 수거 방법 확인 필요), 진료 시 "최근 이런 약을 처방받았다"는 참고 이력으로만 전달하세요.</div>`;
+  $("alerts").innerHTML = alerts;
+
+  const defTime = `${$("baseDate").value}T08:00`;
+  $("matchTable").innerHTML = matched.length
+    ? matched.map(x => `<tr><td>${medLink(x.med)}<div class="small">${x.med.kind}</div></td><td><span class="tag ${TAG[x.j.level]}">${x.j.label}</span></td><td>${x.j.reason}</td>
+        <td><label><input type="checkbox" data-take="${x.med.id}"> 먹었어요</label><br>
+        <input type="datetime-local" data-taketime="${x.med.id}" value="${defTime}" class="hidden"></td></tr>`).join("")
+    : `<tr><td colspan="4" class="small">이 증상과 관련해 등록된 상비약이 없습니다.</td></tr>`;
+
+  let ch = "";
+  if (state.uncovered.length) {
+    ch += `<b>집에 기한 내 상비약이 없는 증상:</b> ${state.uncovered.map(s => `<span class="chip">${s}</span>`).join("")}<br>`;
+    state.uncovered.forEach(s => {
+      const c = CHANNEL[s];
+      if (!c) return;
+      if (c.consult) ch += `<div class="alert a-amber">${s} → 원인이 여러 가지일 수 있는 증상이라 편의점 구매보다 <b>약사·의사 상담</b>이 먼저입니다.</div>`;
+      else if (c.cvs) ch += `<div class="alert a-blue">${s} → 해당 범주(${c.cat})는 편의점 안전상비의약품에 포함된 것으로 파악됩니다. 다만 해당 품목 구비 여부와 복용 적합성은 약사 확인이 필요합니다. (품목 목록 확인 필요)</div>`;
+      else ch += `<div class="alert a-amber">${s} → <b>해당 범주(${c.cat})는 편의점 안전상비의약품에 포함되지 않는 것으로 파악</b>됩니다. 약국(야간·휴일이면 당번 약국) 방문이 필요합니다. (품목 확대 논의는 미확정, 확인 필요)</div>`;
+    });
+  } else if (syms.length) {
+    ch = `<div class="small">모든 증상에 기한 내 상비약이 있습니다. 그래도 복용 여부와 용량은 제품 설명서와 약사 확인이 우선입니다.</div>`;
+  }
+  $("channel").innerHTML = ch ? `<h2 style="margin-top:6px">구매·방문 채널</h2>` + ch : "";
+  renderBrief();
+}
+
+document.addEventListener("change", e => {
+  const cb = e.target.closest("[data-take]");
+  const tt = e.target.closest("[data-taketime]");
+  if (cb) {
+    const id = cb.dataset.take, t = document.querySelector(`[data-taketime="${id}"]`);
+    t.classList.toggle("hidden", !cb.checked);
+    if (cb.checked) state.taken[id] = t.value; else delete state.taken[id];
+    renderBrief();
+  }
+  if (tt && state.taken[tt.dataset.taketime] !== undefined) { state.taken[tt.dataset.taketime] = tt.value; renderBrief(); }
+});
+
+function onsetText() {
+  const o = ONSETS.find(x => x.k === state.onset);
+  if (!o) return "(아직 선택 안 함)";
+  if (o.k === "7d") return `일주일 이상 전부터 아파요`;
+  const start = new Date(baseDate()); start.setDate(start.getDate() - o.days);
+  return `${o.label} 아파요 (${fmt(start)}경 시작)`;
+}
+
+function renderBrief() {
+  if (!state.text) return;
+  const { text, syms, unknown, matched } = state;
+  const dups = state.dups || [], uncovered = state.uncovered || [];
+  const sev = SEVERITY.find(s => s.k === state.severity);
+  const L = [];
+  L.push(`[약사·의사 상담용 브리핑] 작성 기준일 ${$("baseDate").value}`);
+  L.push(`※ 정보 정리 보조 데모 출력물이며 진단·복약지도가 아닙니다.`);
+  L.push(``);
+  L.push(`1) 지금 증상`);
+  L.push(`   - 본인 표현: "${text}"`);
+  L.push(`   - 정리: ${syms.length ? syms.join(", ") : "(자동 인식 못 함)"}${state.complex ? "  → 복합 증상" : ""}`);
+  if (unknown.length) L.push(`   - 자동 인식 못 한 표현(원문): ${unknown.map(s => `"${s}"`).join(", ")}`);
+  L.push(`   - 언제부터: ${onsetText()}`);
+  L.push(`   - 불편한 정도: ${sev ? `${sev.label} (${sev.desc}, 3단계 중 ${sev.k})` : "(아직 선택 안 함)"}`);
+  L.push(``);
+  L.push(`2) 이미 먹은 약`);
+  const takenIds = Object.keys(state.taken);
+  if (takenIds.length) takenIds.forEach(id => {
+    const x = matched.find(y => y.med.id === id);
+    const when = state.taken[id] ? state.taken[id].replace("T", " ") : "시각 모름";
+    L.push(`   - ${x.med.name} | 성분: ${x.med.ingredients.join(", ")} | ${when} 복용${x.j.level === "red" ? `  ※ ${x.j.label} 상태의 약을 먹음 — 꼭 확인 부탁` : ""}`);
+  });
+  else L.push(`   - 없음 (체크한 약 없음)`);
+  L.push(``);
+  L.push(`3) 집에 있는 관련 약 (아직 안 먹음)`);
+  const ok = matched.filter(x => x.j.level !== "red" && !(x.med.id in state.taken));
+  if (ok.length) ok.forEach(x => L.push(`   - ${x.med.name} | 성분: ${x.med.ingredients.join(", ")} | ${x.j.label}${x.j.level === "amber" ? " (" + x.j.reason + ")" : ""}`));
+  else L.push(`   - 없음`);
+  L.push(``);
+  L.push(`4) 쓰지 않기로 한 약과 이유`);
+  const no = matched.filter(x => x.j.level === "red");
+  if (no.length) no.forEach(x => L.push(`   - ${x.med.name}: ${x.j.reason}`));
+  else L.push(`   - 없음`);
+  L.push(``);
+  L.push(`5) 주의할 점`);
+  if (dups.length) dups.forEach(([ing, names]) => L.push(`   - 같은 성분(${ing}) 중복: ${names.join(" / ")}`));
+  if (uncovered.length) L.push(`   - 집에 기한 내 약이 없는 증상: ${uncovered.join(", ")}`);
+  if (!dups.length && !uncovered.length) L.push(`   - 특이사항 없음`);
+  L.push(``);
+  L.push(`6) 여쭤보고 싶은 것`);
+  if (state.complex || (sev && sev.k === 3)) L.push(`   - 진료가 먼저 필요한 상황인가요?`);
+  if (takenIds.length) L.push(`   - 이미 먹은 약이 있는데, 다음 약은 언제·무엇을 먹어도 되나요?`);
+  if (dups.length) L.push(`   - 위 약들을 함께 먹어도 되나요, 하나만 골라야 하나요?`);
+  if (no.some(x => x.med.prescription)) L.push(`   - 남은 처방약은 어떻게 폐기하면 되나요?`);
+  if (uncovered.length) L.push(`   - ${uncovered.join(", ")}에 맞는 약이 필요한가요?`);
+  L.push(`   - 집에 있는 약 중 지금 써도 되는 것이 있나요? 복용법(연령·횟수·간격)도 알려 주세요.`);
+  $("briefText").textContent = L.join("\n");
+  $("briefSection").classList.remove("hidden");
+  $("copyMsg").textContent = "";
+}
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+async function copyBrief() {
+  const txt = $("briefText").textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    $("copyMsg").textContent = "복사했습니다. 메모장이나 메신저에 붙여 넣어 확인해 보세요.";
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove();
+    $("copyMsg").textContent = ok ? "복사했습니다." : "자동 복사가 막혔습니다. 카드 내용을 직접 드래그해 복사해 주세요.";
+  }
+}
+
+// ---------- 연결 ----------
+document.querySelectorAll("[data-scn]").forEach(b => b.addEventListener("click", () => {
+  const t = SCENARIOS[Number(b.dataset.scn)];
+  $("symptomInput").value = t; run(t);
+}));
+$("runBtn").addEventListener("click", () => run($("symptomInput").value));
+$("symptomInput").addEventListener("keydown", e => { if (e.key === "Enter") run($("symptomInput").value); });
+$("copyBtn").addEventListener("click", copyBrief);
+$("baseDate").addEventListener("change", () => { renderBox(); if ($("symptomInput").value) run($("symptomInput").value); });
+renderBox();
+</script>
+</body>
+</html>
