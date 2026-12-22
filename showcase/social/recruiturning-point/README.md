@@ -136,6 +136,7 @@
 - **보안:** 이력서 원문 대신 키워드와 연수만 받도록 했습니다.
 - **확인하고 싶은 숫자:** 핵심 질문 완료율, 0건 화면 비율, "나와 맞았다"는 응답 비율, 담당자가 고친 키워드 비율
 - **수익 모델과 운영 계획:** [`business-plan.md`](business-plan.md)
+- **서비스 규칙:** 해보면서 정한 규칙과 아직 제안인 규칙을 [`service-policy.md`](service-policy.md)에 나눠 적었습니다.
 - **결정 과정:** [`decisions/DR-002`](../../../decisions/DR-002-recruiturning-point-matching.md)
 
 ---
