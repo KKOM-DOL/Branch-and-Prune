@@ -8,6 +8,8 @@
 
 ### 1. 리쿠르터닝포인트: 직무명 대신 해 본 경험으로 채용공고 찾기
 
+**[데모 바로 눌러 보기](https://turningpoint-demo.vercel.app)**
+
 | 첫 화면 | 경험 고르기 | 결과 |
 |---|---|---|
 | <img src="showcase/social/recruiturning-point/screenshots/01-home.png" width="220" alt="리쿠르터닝포인트 첫 화면"> | <img src="showcase/social/recruiturning-point/screenshots/02-keywords.png" width="220" alt="경험 키워드를 고르는 화면"> | <img src="showcase/social/recruiturning-point/screenshots/03-result.png" width="220" alt="매칭율과 이유를 보여주는 결과 화면"> |
