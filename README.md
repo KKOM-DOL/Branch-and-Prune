@@ -44,7 +44,7 @@ flowchart LR
 | 궁금한 점 | 볼 수 있는 곳 |
 |---|---|
 | 왜 이 방법을 골랐는지 | [DR-002: 필터 대신 매칭율을 고른 과정](decisions/DR-002-recruiturning-point-matching.md) |
-| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 20건](showcase/social/recruiturning-point/problem-log.md) |
+| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 24건](showcase/social/recruiturning-point/problem-log.md) |
 | 예외 상황을 어떻게 정리하는지 | [서비스 정책서 초안](showcase/social/recruiturning-point/service-policy.md) |
 | 어떻게 돈을 벌 수 있다고 보는지 | [990원 리포트를 계산해 본 사업 계획](showcase/social/recruiturning-point/business-plan.md) |
 
