@@ -15,8 +15,8 @@
 | <img src="showcase/social/recruiturning-point/screenshots/01-home.png" width="220" alt="리쿠르터닝포인트 첫 화면"> | <img src="showcase/social/recruiturning-point/screenshots/02-keywords.png" width="220" alt="경험 키워드를 고르는 화면"> | <img src="showcase/social/recruiturning-point/screenshots/03-result.png" width="220" alt="매칭율과 이유를 보여주는 결과 화면"> |
 
 - **문제:** 같은 영업직이라도 하는 일이 다른데, 공고를 하나씩 열어 봐야 알 수 있었습니다.
-- **해결 방식:** 필터를 늘리는 대신, 해 본 일을 고르면 80% 이상 맞는 공고만 이유와 함께 보여주도록 했습니다.
-- **직접 해본 결과:** 결과까지 5분 30초가 걸려 질문을 나눴고, 다시 해보니 2분 30초가 걸렸습니다. (저 1명 기준)
+- **해결 방식:** 필터를 늘리는 대신, 해 본 일을 고르면 80% 이상 맞는 공고만 이유와 함께 보여주도록 했습니다. 고르기 전에 앞의 답과 어울리는 선택지를 먼저 추천합니다.
+- **직접 해본 결과:** 결과까지 5분 30초가 걸려 질문을 나눴고, 다시 해보니 2분 30초가 걸렸습니다. (저 1명 기준, 4차 데모)
 - **더 보기:** [소개](showcase/social/recruiturning-point/README.md) · [사업 계획](showcase/social/recruiturning-point/business-plan.md) · [서비스 정책](showcase/social/recruiturning-point/service-policy.md) · [데이터 구축 현황](showcase/social/recruiturning-point/data-status.md)
 
 ### 2. 상비약 안전 확인: 집에 있는 약, 지금 써도 되는지 확인하기
@@ -44,7 +44,7 @@ flowchart LR
 | 궁금한 점 | 볼 수 있는 곳 |
 |---|---|
 | 왜 이 방법을 골랐는지 | [DR-002: 필터 대신 매칭율을 고른 과정](decisions/DR-002-recruiturning-point-matching.md) |
-| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 12건](showcase/social/recruiturning-point/problem-log.md) |
+| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 20건](showcase/social/recruiturning-point/problem-log.md) |
 | 예외 상황을 어떻게 정리하는지 | [서비스 정책서 초안](showcase/social/recruiturning-point/service-policy.md) |
 | 어떻게 돈을 벌 수 있다고 보는지 | [990원 리포트를 계산해 본 사업 계획](showcase/social/recruiturning-point/business-plan.md) |
 
