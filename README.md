@@ -16,6 +16,8 @@
 
 - **문제:** 같은 영업직이라도 하는 일이 다른데, 공고를 하나씩 열어 봐야 알 수 있었습니다.
 - **해결 방식:** 필터를 늘리는 대신, 해 본 일을 고르면 80% 이상 맞는 공고만 이유와 함께 보여주도록 했습니다. 고르기 전에 앞의 답과 어울리는 선택지를 먼저 추천합니다.
+- **가장 큰 고민:** 채용 플랫폼은 사람과 공고가 많이 모여야 하지만, 마케팅보다 처음 온 사람이 떠나지 않게 하는 것을 먼저 하기로 했습니다. 로그인 없이 써 보고, 타이핑 대신 고르고, 무료로도 계속 쓸 수 있게 했습니다.
+- **버린 것:** 다닌 회사와 이력을 적는 칸을 없앴습니다. 직무를 바꾸는 사람도 경험만으로 보이기를 바랐습니다. ([이유와 한계](decisions/DR-005-experience-only-no-work-history.md))
 - **직접 해본 결과:** 결과까지 5분 30초가 걸려 질문을 나눴고, 다시 해보니 2분 30초가 걸렸습니다. (저 1명 기준, 4차 데모)
 - **더 보기:** [소개](showcase/social/recruiturning-point/README.md) · [사업 계획](showcase/social/recruiturning-point/business-plan.md) · [서비스 정책](showcase/social/recruiturning-point/service-policy.md) · [데이터 구축 현황](showcase/social/recruiturning-point/data-status.md)
 
@@ -44,9 +46,10 @@ flowchart LR
 | 궁금한 점 | 볼 수 있는 곳 |
 |---|---|
 | 왜 이 방법을 골랐는지 | [DR-002: 필터 대신 매칭율을 고른 과정](decisions/DR-002-recruiturning-point-matching.md) |
-| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 29건](showcase/social/recruiturning-point/problem-log.md) |
+| 무엇을 감수하고 버렸는지 | [DR-005: 이력 칸을 없애고 경험만 받은 이유](decisions/DR-005-experience-only-no-work-history.md) |
+| 막혔을 때 어떻게 고쳤는지 | [리쿠르터닝포인트 문제 기록 30건](showcase/social/recruiturning-point/problem-log.md) |
 | 예외 상황을 어떻게 정리하는지 | [서비스 정책서 초안](showcase/social/recruiturning-point/service-policy.md) |
-| 어떻게 돈을 벌 수 있다고 보는지 | [990원 리포트를 계산해 본 사업 계획](showcase/social/recruiturning-point/business-plan.md) |
+| 어떻게 돈을 벌 수 있다고 보는지 | [무료와 유료를 나누고 손익을 계산해 본 사업 계획](showcase/social/recruiturning-point/business-plan.md) |
 
 ## AI와는 이렇게 나눠 일합니다
 
